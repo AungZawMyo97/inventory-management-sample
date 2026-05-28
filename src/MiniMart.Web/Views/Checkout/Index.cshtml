@@ -1,0 +1,79 @@
+@model IEnumerable<MiniMart.Web.Controllers.CheckoutController.CartItemRow>
+
+@{
+    ViewData["Title"] = "POS";
+    var cartItems = Model.ToArray();
+}
+
+<section class="mb-6">
+    <div>
+        <p class="mb-1 text-xs font-bold uppercase text-slate-500">POS Agent</p>
+        <h1 class="text-3xl font-black text-slate-950">Point of sale</h1>
+        <p class="mt-2 text-slate-600">Complete checkout transactions to deduct stock and add movement history.</p>
+    </div>
+</section>
+
+<section class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+    <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="mb-4">
+            <div>
+                <h2 class="text-lg font-black text-slate-950">Current cart</h2>
+                <p class="text-sm text-slate-500">Items scanned in the current transaction.</p>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-left text-sm">
+                <thead class="text-xs font-bold uppercase text-slate-500">
+                    <tr>
+                        <th class="px-3 py-3">Product</th>
+                        <th class="px-3 py-3">Qty</th>
+                        <th class="px-3 py-3">Unit</th>
+                        <th class="px-3 py-3">Total</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @if (cartItems.Length == 0)
+                    {
+                        <tr>
+                            <td class="px-3 py-8 text-center text-slate-500" colspan="4">No cart items yet.</td>
+                        </tr>
+                    }
+                    @foreach (var item in cartItems)
+                    {
+                        <tr class="text-slate-700">
+                            <td class="px-3 py-3 font-semibold text-slate-950">@item.ProductName</td>
+                            <td class="px-3 py-3">@item.Quantity</td>
+                            <td class="px-3 py-3">@item.UnitPrice</td>
+                            <td class="px-3 py-3"><strong>@item.LineTotal</strong></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <aside class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-lg font-black text-slate-950">Payment summary</h2>
+        <dl class="my-5 grid gap-3">
+            <div class="flex justify-between">
+                <dt class="font-semibold text-slate-500">Subtotal</dt>
+                <dd class="m-0">@ViewBag.Subtotal</dd>
+            </div>
+            <div class="flex justify-between">
+                <dt class="font-semibold text-slate-500">Tax</dt>
+                <dd class="m-0">@ViewBag.Tax</dd>
+            </div>
+            <div class="flex justify-between border-t border-slate-200 pt-3 text-xl font-black text-slate-950">
+                <dt>Total</dt>
+                <dd class="m-0">@ViewBag.Total</dd>
+            </div>
+        </dl>
+        <form asp-action="CompleteSale" method="post">
+            @Html.AntiForgeryToken()
+            <button class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-sky-800 disabled:cursor-not-allowed disabled:bg-slate-300" type="submit" disabled="@(cartItems.Length == 0)">
+                <i class="ri-bank-card-line text-lg" aria-hidden="true"></i>
+                Complete sale
+            </button>
+        </form>
+    </aside>
+</section>

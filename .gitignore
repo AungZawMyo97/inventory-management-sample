@@ -1,0 +1,64 @@
+# Build output
+bin/
+obj/
+out/
+publish/
+artifacts/
+
+# Visual Studio
+.vs/
+*.user
+*.rsuser
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider / JetBrains
+.idea/
+*.sln.iml
+
+# VS Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# .NET test and coverage output
+TestResults/
+coverage/
+coverage.*
+*.coverage
+*.coveragexml
+*.trx
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+
+# Local configuration and secrets
+.env
+.env.*
+*.Development.local.json
+appsettings.Local.json
+appsettings.*.local.json
+
+# Logs and diagnostics
+*.log
+logs/
+*.dmp
+*.mdmp
+
+# Frontend dependencies and generated assets
+node_modules/
+dist/
+build/
+.parcel-cache/
+.vite/
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini

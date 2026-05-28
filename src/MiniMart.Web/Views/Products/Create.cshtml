@@ -1,0 +1,196 @@
+@model MiniMart.Web.Controllers.ProductsController.ProductCreateForm
+
+@{
+    ViewData["Title"] = "Add Product";
+    var categories = ViewBag.Categories as string[] ?? [];
+    var skuPreview = ViewBag.SkuPreview as string ?? string.Empty;
+    var skuPreviewsByCategory = ViewBag.SkuPreviewsByCategory as IDictionary<string, string> ?? new Dictionary<string, string>();
+}
+
+<section class="mb-6">
+    <div>
+        <p class="mb-1 text-xs font-bold uppercase text-slate-500">Catalog Agent</p>
+        <h1 class="text-3xl font-black text-slate-950">Add product</h1>
+        <p class="mt-2 text-slate-600">Create a catalog item that appears immediately in the product list.</p>
+    </div>
+</section>
+
+<section class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="mb-4 text-sm font-semibold text-red-700"></div>
+        <div class="grid gap-4 md:grid-cols-2">
+            <label class="grid gap-1.5 text-sm font-bold text-slate-700">
+                Product name
+                <input asp-for="Name" class="rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-950" />
+                <span asp-validation-for="Name" class="font-normal text-red-700"></span>
+            </label>
+            <label class="grid gap-1.5 text-sm font-bold text-slate-700">
+                SKU
+                <input id="skuPreview" class="rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 font-normal text-slate-600" value="@skuPreview" readonly placeholder="Generated after category is selected" />
+            </label>
+            <div class="grid gap-1.5 text-sm font-bold text-slate-700">
+                Category
+                <div class="relative">
+                    <input asp-for="Category"
+                           id="categoryInput"
+                           class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 pr-10 font-normal text-slate-950 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-100"
+                           autocomplete="off"
+                           role="combobox"
+                           aria-autocomplete="list"
+                           aria-expanded="false"
+                           aria-controls="categoryList"
+                           placeholder="Type or choose a category" />
+                    <button id="categoryToggle" class="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg text-slate-500 hover:bg-slate-50" type="button" aria-label="Show categories">
+                        <i class="ri-arrow-down-s-line text-xl" aria-hidden="true"></i>
+                    </button>
+                    <div id="categoryList" class="absolute z-40 mt-1 hidden max-h-52 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 text-sm font-normal shadow-lg" role="listbox">
+                        @foreach (var category in categories)
+                        {
+                            <button class="category-option flex w-full items-center px-3 py-2 text-left text-slate-700 hover:bg-sky-50 hover:text-sky-800" type="button" role="option" data-category="@category">@category</button>
+                        }
+                        <div id="categoryEmpty" class="hidden px-3 py-2 text-slate-500">No matching categories. Press Save to create it.</div>
+                    </div>
+                </div>
+                <span asp-validation-for="Category" class="font-normal text-red-700"></span>
+            </div>
+            <label class="grid gap-1.5 text-sm font-bold text-slate-700">
+                Price (MMK)
+                <input asp-for="Price" class="rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-950" type="number" min="1" step="1" inputmode="numeric" />
+                <span asp-validation-for="Price" class="font-normal text-red-700"></span>
+            </label>
+            <label class="grid gap-1.5 text-sm font-bold text-slate-700">
+                Quantity on hand
+                <input asp-for="QuantityOnHand" class="rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-950" type="number" min="0" step="1" />
+                <span asp-validation-for="QuantityOnHand" class="font-normal text-red-700"></span>
+            </label>
+            <label class="grid gap-1.5 text-sm font-bold text-slate-700">
+                Reorder level
+                <input asp-for="ReorderLevel" class="rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-950" type="number" min="0" step="1" />
+                <span asp-validation-for="ReorderLevel" class="font-normal text-red-700"></span>
+            </label>
+            <label class="grid gap-1.5 text-sm font-bold text-slate-700">
+                Supplier
+                <input asp-for="Supplier" class="rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-950" />
+            </label>
+        </div>
+        <div class="mt-5 flex justify-end gap-3">
+            <a class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700 no-underline hover:bg-slate-50" asp-controller="Products" asp-action="Index">Cancel</a>
+            <button class="inline-flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-sky-800" type="submit">
+                <i class="ri-save-line text-lg" aria-hidden="true"></i>
+                Save product
+            </button>
+        </div>
+    </form>
+</section>
+
+<script>
+    (() => {
+        const categoryInput = document.getElementById("categoryInput");
+        const categoryToggle = document.getElementById("categoryToggle");
+        const categoryList = document.getElementById("categoryList");
+        const categoryEmpty = document.getElementById("categoryEmpty");
+        const categoryOptions = Array.from(document.querySelectorAll(".category-option"));
+        const skuPreview = document.getElementById("skuPreview");
+        const existingPreviews = @Json.Serialize(skuPreviewsByCategory);
+
+        const createPrefix = (category) => {
+            const words = category
+                .trim()
+                .split(/\s+/)
+                .map((word) => word.replace(/[^a-z0-9]/gi, "").toUpperCase())
+                .filter(Boolean);
+
+            let prefix = "CAT";
+            if (words.length === 1) {
+                prefix = words[0].slice(0, 6);
+            } else if (words.length > 1) {
+                prefix = words.map((word) => word[0]).join("").slice(0, 6);
+            }
+
+            return prefix.padEnd(3, "X");
+        };
+
+        const nextSkuForNewCategory = (category) => {
+            const prefix = createPrefix(category);
+            const highestUsedNumber = Object.values(existingPreviews)
+                .filter((sku) => sku.startsWith(`SKU-${prefix}-`))
+                .map((sku) => Number.parseInt(sku.split("-").at(-1), 10) - 1)
+                .filter(Number.isFinite)
+                .reduce((highest, current) => Math.max(highest, current), 0);
+
+            return `SKU-${prefix}-${String(highestUsedNumber + 1).padStart(3, "0")}`;
+        };
+
+        const updateSkuPreview = () => {
+            const category = categoryInput.value.trim();
+
+            if (!category) {
+                skuPreview.value = "";
+                return;
+            }
+
+            skuPreview.value = existingPreviews[category] ?? nextSkuForNewCategory(category);
+        };
+
+        const openCategoryList = () => {
+            categoryList.classList.remove("hidden");
+            categoryInput.setAttribute("aria-expanded", "true");
+            filterCategoryOptions();
+        };
+
+        const closeCategoryList = () => {
+            categoryList.classList.add("hidden");
+            categoryInput.setAttribute("aria-expanded", "false");
+        };
+
+        const filterCategoryOptions = () => {
+            const query = categoryInput.value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            categoryOptions.forEach((option) => {
+                const isVisible = !query || option.dataset.category.toLowerCase().includes(query);
+                option.classList.toggle("hidden", !isVisible);
+                visibleCount += isVisible ? 1 : 0;
+            });
+
+            categoryEmpty.classList.toggle("hidden", visibleCount > 0 || !query);
+        };
+
+        categoryOptions.forEach((option) => {
+            option.addEventListener("click", () => {
+                categoryInput.value = option.dataset.category;
+                updateSkuPreview();
+                closeCategoryList();
+                categoryInput.focus();
+            });
+        });
+
+        categoryInput.addEventListener("focus", openCategoryList);
+        categoryInput.addEventListener("input", () => {
+            updateSkuPreview();
+            openCategoryList();
+        });
+        categoryInput.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                closeCategoryList();
+            }
+        });
+        categoryToggle.addEventListener("click", () => {
+            if (categoryList.classList.contains("hidden")) {
+                openCategoryList();
+                categoryInput.focus();
+                return;
+            }
+
+            closeCategoryList();
+        });
+        document.addEventListener("click", (event) => {
+            if (!categoryList.contains(event.target) && event.target !== categoryInput && !categoryToggle.contains(event.target)) {
+                closeCategoryList();
+            }
+        });
+
+        updateSkuPreview();
+    })();
+</script>

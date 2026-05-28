@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MiniMart.Application/MiniMart.Application.csproj" />
+    <Project Path="src/MiniMart.Domain/MiniMart.Domain.csproj" />
+    <Project Path="src/MiniMart.Infrastructure/MiniMart.Infrastructure.csproj" />
+    <Project Path="src/MiniMart.Web/MiniMart.Web.csproj" />
+  </Folder>
+</Solution>

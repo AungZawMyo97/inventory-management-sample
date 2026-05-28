@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\MiniMart.Application\MiniMart.Application.csproj" />
+    <ProjectReference Include="..\MiniMart.Infrastructure\MiniMart.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>9ec29f2e-0603-4aee-bb60-e06f7a0eda0f</UserSecretsId>
+  </PropertyGroup>
+
+</Project>

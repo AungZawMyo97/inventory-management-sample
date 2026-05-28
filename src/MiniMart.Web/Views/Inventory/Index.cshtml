@@ -1,0 +1,61 @@
+@model IEnumerable<MiniMart.Web.Controllers.InventoryController.StockMovementRow>
+
+@{
+    ViewData["Title"] = "Inventory";
+    var movements = Model.ToArray();
+}
+
+<section class="mb-6">
+    <div>
+        <p class="mb-1 text-xs font-bold uppercase text-slate-500">Inventory Agent</p>
+        <h1 class="text-3xl font-black text-slate-950">Inventory</h1>
+        <p class="mt-2 text-slate-600">Track stock movements created from your product setup and adjustments.</p>
+    </div>
+</section>
+
+<section class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-left text-sm">
+            <thead class="text-xs font-bold uppercase text-slate-500">
+                <tr>
+                    <th class="px-3 py-3">Product</th>
+                    <th class="px-3 py-3">Movement</th>
+                    <th class="px-3 py-3">Quantity</th>
+                    <th class="px-3 py-3">Time</th>
+                    <th class="px-3 py-3">Notes</th>
+                    <th class="px-3 py-3 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @if (movements.Length == 0)
+                {
+                    <tr>
+                        <td class="px-3 py-8 text-center text-slate-500" colspan="6">No stock movements yet. Add a product with opening stock to get started.</td>
+                    </tr>
+                }
+                @foreach (var movement in movements)
+                {
+                    <tr class="text-slate-700">
+                        <td class="px-3 py-3 font-semibold text-slate-950">@movement.ProductName</td>
+                        <td class="px-3 py-3">@movement.MovementType</td>
+                        <td class="px-3 py-3"><strong>@(movement.Quantity > 0 ? "+" : "")@movement.Quantity</strong></td>
+                        <td class="px-3 py-3">@movement.OccurredAt</td>
+                        <td class="px-3 py-3">@movement.Notes</td>
+                        <td class="px-3 py-3 text-right">
+                            <a class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 no-underline hover:bg-slate-50"
+                               asp-controller="Inventory"
+                               asp-action="Adjust"
+                               asp-route-productName="@movement.ProductName"
+                               asp-route-movementType="@movement.MovementType"
+                               asp-route-quantity="@movement.Quantity"
+                               asp-route-notes="@movement.Notes">
+                                <i class="ri-edit-line text-base" aria-hidden="true"></i>
+                                Edit
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
